@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFF9FC">
+  <meta name="description" content="A Little Letter for Vone, a personal digital love letter by Kaloy.">
+  <title>A Little Letter for Vone ♡</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --blush:#F8DDE9;
+      --pink:#F4C6D9;
+      --blue:#DCEBFA;
+      --sky:#BFDDF4;
+      --white:#FFFFFF;
+      --warm:#FFF9FC;
+      --lavender:#E9E1F5;
+      --ink:#4d4050;
+      --soft-ink:#796978;
+      --rose:#b66f91;
+    }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      margin:0;
+      min-width:320px;
+      color:var(--ink);
+      background:linear-gradient(135deg,var(--warm),var(--blush) 54%,var(--blue));
+      font-family:"Trebuchet MS","Segoe UI",sans-serif;
+      overflow-x:hidden;
+    }
+    button { font:inherit; cursor:pointer; }
+    .reading-progress {
+      position:fixed; z-index:40; left:0; top:0; height:3px; width:0;
+      background:linear-gradient(90deg,var(--pink),var(--sky)); pointer-events:none;
+      transition:width .12s linear;
+    }
+    .welcome {
+      position:relative;
+      min-height:100svh;
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+      padding:34px 18px;
+      isolation:isolate;
+    }
+    .welcome-inner {
+      width:min(760px,100%);
+      text-align:center;
+      position:relative;
+      z-index:2;
+    }
+    .welcome h1 {
+      margin:0 0 8px;
+      color:#684b62;
+      font-family:Georgia,"Times New Roman",serif;
+      font-size:clamp(2.15rem,7vw,3.7rem);
+      font-weight:500;
+      letter-spacing:-.035em;
+    }
+    .subtitle {
+      margin:0 auto;
+      max-width:620px;
+      color:var(--soft-ink);
+      font-size:clamp(.95rem,2.4vw,1.12rem);
+      line-height:1.7;
+    }
+    .prepared {
+      margin:15px auto 16px;
+      color:#9a7187;
+      font-size:.88rem;
+      letter-spacing:.055em;
+    }
+    .supporting {
+      max-width:560px;
+      margin:16px auto 20px;
+      color:#7a6272;
+      font-family:Georgia,"Times New Roman",serif;
+      font-size:clamp(.98rem,2.5vw,1.08rem);
+      font-style:italic;
+      line-height:1.65;
+    }
+    .envelope-wrap {
+      position:relative;
+      width:min(430px,84vw);
+      aspect-ratio:1.48;
+      margin:0 auto 4px;
+      animation:envelopeFloat 5s ease-in-out infinite;
+    }
+    .envelope {
+      position:absolute;
+      inset:0;
+      border:0;
+      border-radius:20px;
+      background:transparent;
+      padding:0;
+      filter:drop-shadow(0 18px 22px rgba(121,87,111,.14));
+    }
+    .envelope-back {
+      position:absolute; inset:14% 0 0;
+      border:1px solid rgba(255,255,255,.78);
+      border-radius:14px 14px 20px 20px;
+      background:linear-gradient(145deg,#f6c8db,#ecb3cb);
+    }
+    .letter-sheet {
+      position:absolute; z-index:2;
+      left:8%; top:20%; width:84%; height:66%;
+      border:1px solid rgba(182,111,145,.12);
+      border-radius:8px 8px 3px 3px;
+      background:var(--warm);
+      transition:transform 1s cubic-bezier(.2,.75,.25,1);
+    }
+    .letter-sheet::before {
+      content:"♡"; position:absolute; inset:0;
+      display:grid; place-content:center;
+      color:#dda8bd; font-family:Georgia,serif; font-size:34px;
+    }
+    .envelope-front {
+      position:absolute; z-index:3; inset:14% 0 0;
+      border-radius:14px 14px 20px 20px; overflow:hidden;
+    }
+    .envelope-front::before,.envelope-front::after {
+      content:""; position:absolute; bottom:-24%; width:75%; height:112%;
+      background:linear-gradient(135deg,#f9dce7,#efbdd2);
+    }
+    .envelope-front::before { left:-24%; transform:rotate(45deg); }
+    .envelope-front::after { right:-24%; transform:rotate(-45deg); }
+    .flap {
+      position:absolute; z-index:5; left:0; top:14%; width:100%; height:54%;
+      background:linear-gradient(145deg,#fce6ed,#efbdd2);
+      clip-path:polygon(0 0,50% 100%,100% 0);
+      transform-origin:top center;
+      transition:transform .8s cubic-bezier(.4,.1,.2,1),z-index 0s .35s;
+    }
+    .seal {
+      position:absolute; z-index:6; left:50%; top:55%;
+      width:60px; height:60px;
+      transform:translate(-50%,-50%) rotate(-5deg);
+      border:5px solid rgba(255,255,255,.42);
+      border-radius:50%;
+      background:#d89ab3; color:white;
+      display:grid; place-items:center;
+      font-family:Georgia,serif; font-size:29px;
+      box-shadow:0 7px 14px rgba(170,107,137,.16);
+      transition:opacity .35s,transform .35s;
+    }
+    .open-button,.text-button {
+      min-height:50px;
+      border:1px solid rgba(169,120,148,.18);
+      border-radius:999px;
+      background:rgba(255,255,255,.84);
+      color:#75566b;
+      padding:13px 24px;
+      box-shadow:0 9px 24px rgba(130,95,120,.10);
+      transition:transform .2s,background .2s,box-shadow .2s;
+    }
+    .open-button:hover,.text-button:hover {
+      transform:translateY(-2px); background:white;
+      box-shadow:0 12px 28px rgba(130,95,120,.14);
+    }
+    .open-button:focus-visible,.text-button:focus-visible,.envelope:focus-visible {
+      outline:3px solid rgba(126,174,210,.55); outline-offset:4px;
+    }
+    .welcome.opening .flap { z-index:1; transform:rotateX(180deg); }
+    .welcome.opening .seal { opacity:0; transform:translate(-50%,-50%) scale(.4) rotate(12deg); }
+    .welcome.opening .letter-sheet { transform:translateY(-62%); }
+    .welcome.opening {
+      animation:welcomeOut .8s ease .42s forwards;
+    }
+    .decoration {
+      position:absolute; z-index:1; pointer-events:none;
+      width:76px; height:76px; opacity:.82;
+      animation:gentleFloat 6s ease-in-out infinite;
+    }
+    .decoration svg { width:100%; height:100%; display:block; }
+    .flower-left { left:5%; top:14%; }
+    .flower-right { right:6%; top:20%; width:62px; height:62px; animation-delay:-2s; }
+    .butterfly-left { left:9%; bottom:14%; width:50px; height:50px; animation-delay:-3.2s; }
+    .butterfly-right { right:11%; bottom:18%; width:44px; height:44px; animation-delay:-1.4s; }
+    .ribbon {
+      right:18%; top:10%; width:54px; height:54px;
+      opacity:.56; animation-delay:-4s;
+    }
+    .star { width:auto; height:auto; color:#b69bc8; font-size:18px; animation:twinkle 3.6s ease-in-out infinite; }
+    .star-one { left:18%; top:8%; }
+    .star-two { right:19%; bottom:10%; animation-delay:-1.4s; }
+    .cloud-decor {
+      left:16%; bottom:8%; width:86px; height:42px; opacity:.32;
+      animation-delay:-2.6s;
+    }
+    .letter-view {
+      display:none;
+      min-height:100svh;
+      padding:42px 16px 64px;
+      background:
+        linear-gradient(rgba(255,249,252,.72),rgba(220,235,250,.72)),
+        repeating-linear-gradient(0deg,transparent 0 31px,rgba(201,169,190,.09) 32px);
+    }
+    .letter-view.visible { display:block; }
+    .letter-card {
+      width:min(760px,100%);
+      margin:0 auto;
+      border:1px solid rgba(201,133,162,.13);
+      border-radius:18px;
+      background:rgba(255,255,255,.96);
+      box-shadow:0 18px 50px rgba(129,103,122,.10);
+      overflow:hidden;
+    }
+    .letter-heading {
+      padding:44px clamp(22px,7vw,68px) 24px;
+      text-align:center;
+      background:
+        radial-gradient(circle at 11% 20%,rgba(248,221,233,.58) 0 4%,transparent 14%),
+        linear-gradient(135deg,rgba(255,249,252,.86),rgba(220,235,250,.52));
+    }
+    .letter-heading p {
+      margin:0 0 9px;
+      color:var(--rose);
+      font-size:.76rem;
+      letter-spacing:.16em;
+      text-transform:uppercase;
+    }
+    .letter-heading h2 {
+      margin:0;
+      color:#74576a;
+      font-family:"Brush Script MT","Segoe Script",cursive;
+      font-size:clamp(2.2rem,8vw,3.5rem);
+      font-weight:400;
+      line-height:1.12;
+    }
+    .letter-body { padding:22px clamp(22px,8vw,78px) 38px; }
+    .letter-body p {
+      margin:0 0 1.38em;
+      color:#514653;
+      font-family:Georgia,"Times New Roman",serif;
+      font-size:clamp(.98rem,2.5vw,1.08rem);
+      line-height:1.82;
+    }
+    .letter-body p:first-of-type::first-letter {
+      float:left;
+      margin:.12em .12em 0 0;
+      color:#b97999;
+      font-family:"Brush Script MT","Segoe Script",cursive;
+      font-size:3.4em;
+      line-height:.72;
+    }
+    .letter-divider {
+      display:flex; align-items:center; justify-content:center;
+      margin:30px auto 34px; color:#d59bb4;
+    }
+    .letter-divider::before,.letter-divider::after {
+      content:""; width:min(90px,18%); height:1px;
+      background:linear-gradient(90deg,transparent,#edcddd);
+    }
+    .letter-divider::after { transform:rotate(180deg); }
+    .letter-divider span { margin:0 16px; font-size:20px; }
+    .final-note {
+      position:relative;
+      margin:18px 14px 14px;
+      padding:52px clamp(20px,7vw,54px) 42px;
+      border-radius:14px;
+      text-align:center;
+      overflow:hidden;
+      background:
+        radial-gradient(circle at 16% 30%,rgba(255,255,255,.82) 0 3%,transparent 12%),
+        linear-gradient(145deg,rgba(248,221,233,.94),rgba(220,235,250,.94));
+    }
+    .final-note h3 {
+      max-width:570px;
+      margin:0 auto 22px;
+      color:#654c60;
+      font-family:Georgia,"Times New Roman",serif;
+      font-size:clamp(1.32rem,4.5vw,1.85rem);
+      font-weight:400;
+      line-height:1.62;
+      white-space:pre-line;
+    }
+    .final-note h3 strong {
+      color:#a96789;
+      font-family:"Brush Script MT","Segoe Script",cursive;
+      font-size:1.28em;
+      font-weight:400;
+    }
+    .thank-you {
+      margin:0 0 28px;
+      color:#75616f;
+      font-family:Georgia,"Times New Roman",serif;
+      font-size:clamp(.98rem,3vw,1.12rem);
+      line-height:1.7;
+    }
+    .signature {
+      margin:0;
+      color:#8b5d76;
+      font-family:"Brush Script MT","Segoe Script",cursive;
+      font-size:clamp(1.45rem,5vw,2rem);
+      line-height:1.3;
+      white-space:pre-line;
+    }
+    .final-teddy {
+      width:76px; height:76px;
+      margin:22px auto 0;
+      opacity:0;
+      transform:translateY(8px) scale(.96);
+    }
+    .final-note.revealed .final-teddy {
+      animation:teddyReveal .8s ease forwards;
+    }
+    .reminder {
+      margin:24px 0 18px;
+      text-align:center;
+      color:#806c7a;
+      font-family:Georgia,"Times New Roman",serif;
+      font-size:.9rem;
+      font-style:italic;
+    }
+    .actions {
+      display:flex; justify-content:center; gap:10px; flex-wrap:wrap;
+      padding:0 14px 24px;
+    }
+    .actions .text-button { min-width:145px; }
+    @keyframes envelopeFloat {
+      0%,100% { transform:translateY(0) rotate(-.35deg); }
+      50% { transform:translateY(-8px) rotate(.35deg); }
+    }
+    @keyframes gentleFloat {
+      0%,100% { transform:translateY(0) rotate(-3deg); }
+      50% { transform:translateY(-7px) rotate(3deg); }
+    }
+    @keyframes twinkle {
+      0%,100% { opacity:.25; transform:scale(.8); }
+      50% { opacity:.9; transform:scale(1.15); }
+    }
+    @keyframes welcomeOut {
+      0%,65% { opacity:1; }
+      100% { opacity:0; visibility:hidden; }
+    }
+    @keyframes teddyReveal {
+      to { opacity:1; transform:translateY(0) scale(1); }
+    }
+    @media(max-width:560px) {
+      .welcome { padding:28px 12px; }
+      .prepared { margin:10px auto 12px; }
+      .supporting { margin:10px auto 16px; }
+      .envelope-wrap { margin-bottom:0; }
+      .flower-left { left:-12px; top:12%; }
+      .flower-right { right:-10px; top:18%; }
+      .butterfly-left { left:1%; bottom:11%; }
+      .butterfly-right { right:2%; bottom:14%; }
+      .ribbon { display:none; }
+      .letter-view { padding:12px 8px 36px; }
+      .letter-card { border-radius:12px; }
+      .letter-heading { padding-top:36px; }
+      .letter-body { padding-top:18px; }
+      .letter-body p { line-height:1.72; }
+      .final-note { margin-inline:8px; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      html { scroll-behavior:auto; }
+      *,*::before,*::after {
+        animation-duration:.01ms!important;
+        animation-iteration-count:1!important;
+        transition-duration:.01ms!important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+  <main>
+    <section class="welcome" id="welcome" aria-labelledby="welcomeTitle">
+      <div class="decoration flower-left" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><path d="M50 86C48 62 51 43 56 25" fill="none" stroke="#aebfd5" stroke-width="3"/><g fill="#F6C7D9" stroke="#fff" stroke-width="2"><circle cx="55" cy="18" r="11"/><circle cx="44" cy="16" r="8"/><circle cx="63" cy="10" r="7"/><circle cx="50" cy="8" r="7"/></g><circle cx="53" cy="15" r="4" fill="#fff3a6"/></svg>
+      </div>
+      <div class="decoration flower-right" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><path d="M49 88C48 61 50 44 56 28" fill="none" stroke="#b8b0cf" stroke-width="3"/><g fill="#DCEBFA" stroke="#fff" stroke-width="2"><circle cx="56" cy="23" r="12"/><circle cx="43" cy="25" r="8"/><circle cx="65" cy="15" r="8"/><circle cx="53" cy="10" r="7"/></g></svg>
+      </div>
+      <div class="decoration butterfly-left" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><g fill="#F2BCD2" stroke="#fff" stroke-width="3"><ellipse cx="36" cy="43" rx="24" ry="31" transform="rotate(-25 36 43)"/><ellipse cx="64" cy="43" rx="24" ry="31" transform="rotate(25 64 43)"/></g><path d="M50 36c-3 17 1 34 0 49" fill="none" stroke="#aebfd5" stroke-width="4" stroke-linecap="round"/></svg>
+      </div>
+      <div class="decoration butterfly-right" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><g fill="#DCEBFA" stroke="#fff" stroke-width="3"><ellipse cx="36" cy="43" rx="24" ry="31" transform="rotate(-25 36 43)"/><ellipse cx="64" cy="43" rx="24" ry="31" transform="rotate(25 64 43)"/></g><path d="M50 36c-3 17 1 34 0 49" fill="none" stroke="#d8a6bd" stroke-width="4" stroke-linecap="round"/></svg>
+      </div>
+      <div class="decoration ribbon" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><path d="M50 52C25 16 10 30 26 50c9 12 24 2 24 2zM50 52c25-36 40-22 24-2-9 12-24 2-24 2z" fill="#F4C6D9" stroke="#fff" stroke-width="3"/><circle cx="50" cy="52" r="8" fill="#DCEBFA"/></svg>
+      </div>
+      <div class="decoration star star-one" aria-hidden="true">✦</div>
+      <div class="decoration star star-two" aria-hidden="true">☆</div>
+      <div class="decoration cloud-decor" aria-hidden="true">
+        <svg viewBox="0 0 180 80"><path d="M25 58c-14 0-22-8-22-18 0-11 9-18 21-18 4-15 18-20 31-12 9-15 32-12 38 5 16-5 31 6 30 22 10 0 17 7 17 16H25z" fill="#fff"/></svg>
+      </div>
+
+      <div class="welcome-inner">
+        <h1 id="welcomeTitle">A Little Letter for You ♡</h1>
+        <p class="subtitle">For the girl who makes ordinary days feel a little more special.</p>
+        <p class="prepared">Prepared with love, just for you.</p>
+
+        <div class="envelope-wrap" id="envelopeWrap">
+          <button class="envelope" id="envelopeButton" type="button" aria-label="Open your letter">
+            <span class="envelope-back"></span>
+            <span class="letter-sheet"></span>
+            <span class="envelope-front"></span>
+            <span class="flap"></span>
+            <span class="seal" aria-hidden="true">♡</span>
+          </button>
+        </div>
+
+        <p class="supporting">Because there are things I want you to know, even when I don't always know how to say them.</p>
+        <button class="open-button" id="openButton" type="button">Open your letter ♡</button>
+      </div>
+    </section>
+
+    <section class="letter-view" id="letterView" aria-labelledby="letterTitle">
+      <article class="letter-card">
+        <header class="letter-heading">
+          <p>A little something, just for you</p>
+          <h2 id="letterTitle" tabindex="-1">Dear Vone,</h2>
+        </header>
+
+        <div class="letter-body">
+          <p>I want to express my feelings for you, and there are things that I hope you understand through this message.</p>
+          <p>I know it's not easy for me to understand everything about you yet, especially knowing that you've been through things in the past that might have made it difficult for you to trust someone or open yourself up again. I won't pretend that I already know everything about you, because honestly, I still have so much to learn. But one thing I want you to know is that I'm here, willing to understand you, willing to be patient with you, and willing to give you the love and assurance that I can offer.</p>
+          <p>First, I want you to know that you're a strong woman. I may not know all the battles you've fought silently, the things you've been carrying, or the moments when you had to pretend that everything was okay even when it wasn't. But I hope you don't always feel like you have to handle everything on your own.</p>
+          <p>I don't know if sometimes you keep your problems to yourself because you don't want to become a burden to me. But Vone, please don't think that way. You are never a burden just because you have something to share, something to rant about, or something that you can't understand yourself. I'm willing to listen to all of it. I can't promise that I'll always have the perfect response or that I'll be able to reply immediately every time, but I can promise that I won't judge you for what you feel or what you've been through.</p>
+          <p>You don't always have to find the right words when talking to me. You don't need to organize your thoughts, hide your sadness, or pretend to be strong just because you think that's what I want to see. You can tell me the things that make you happy, the things that hurt you, the things you're afraid to admit, even the little things that you think don't matter. I want to know those parts of you, too.</p>
+          <p>And if there are days when you don't feel like talking, that's okay. If you need silence, I'll respect that. If you need space, I won't make you feel guilty about it. If you need someone to listen without giving advice, I'll try my best to simply listen. I don't want to become another person who makes you feel pressured to explain yourself or prove that you're okay.</p>
+          <div class="letter-divider" aria-hidden="true"><span>♡</span></div>
+          <p>I want you to feel safe with me. A place where you don't have to be afraid of being misunderstood, where your emotions won't be treated as something inconvenient, and where you don't have to apologize for having difficult days. I may not be able to solve every problem you have, but I hope I can at least make you feel that you don't have to face everything alone. I want to be someone you can run to, not someone you need to run away from. I want to understand you, not control you. I want to support you, not add another weight to your shoulders.</p>
+          <p>And now, remember that day when I told you, "Mo dawat lang ko'g panggabii ko nimo"? HAHAHA. I know it sounded simple, but Vone, I was actually serious about that.</p>
+          <p>The truth is, I really do wait for your messages every night and even early in the morning. I look forward to seeing your name in my inbox, whether it's just a simple good morning, a random story, a little update about your day, or even a simple good night before you sleep.</p>
+          <p>Sometimes, I find myself checking my phone, hoping there's a message from you. And whenever I see one, even if it's just a few words, it somehow makes my day a little better. It's funny how someone can make an ordinary notification feel special just because it's coming from the person you're waiting for.</p>
+          <p>But please, don't misunderstand me. I'm not telling you this because I expect you to message me every day or because I want you to make it part of your responsibilities. I understand that there are days when you're tired, busy, occupied with your family, or simply not in the mood to talk. You have your own life, responsibilities, and moments that deserve your attention, and I respect that.</p>
+          <p>I don't want you to feel guilty whenever you can't reply. I would rather have you take your time and take care of yourself than force yourself to talk to me when you're already exhausted.</p>
+          <p>But if I'm being honest, sometimes it makes me a little sad when I don't hear from you. Not because you did something wrong, but because you're someone I genuinely look forward to hearing from. You're the person I find myself waiting for at the end of a long day. And somehow, even after everything I do throughout the day, there's still a little part of me hoping that I'll get to talk to you before I close my eyes.</p>
+          <p>It's not really about how many messages we exchange. It's about you. Even the simplest conversations with you have become something I look forward to. I don't need grand gestures or constant attention. Sometimes, just knowing that you're there is already enough to make me smile.</p>
+          <div class="letter-divider" aria-hidden="true"><span>✦</span></div>
+          <p>And I guess that's one of the things I love about having you in my life. Even in the simplest moments, you make me feel something special. I don't know how to explain it perfectly, but I know that you're someone I don't easily get tired of waiting for. Someone I still want to hear about, even when there's nothing extraordinary happening in your day.</p>
+          <p>I'm not saying these things to make you feel responsible for my happiness. I just want you to know how much your presence means to me.</p>
+          <p>Lastly, I want to say that I'm genuinely grateful to have you in my life, Vone. I appreciate you more than I probably express through my everyday messages. I appreciate your presence, your time, your little stories, your efforts, and even the small moments that you might not realize are meaningful to me.</p>
+          <p>I don't know what the future holds for us, and I don't want to rush anything or make you feel like you need to figure everything out right now. I just want to continue knowing you, understanding you, and building something genuine with you. I want to love you in a way that doesn't make you question your worth, in a way that gives you peace rather than pressure.</p>
+          <p>And HAHAHA, there's actually something funny I want to confess. Even though you're a girl, I've set some boundaries for myself because I think about you. There are certain things I choose not to do, not because you asked me to, not because you demanded anything from me, but because I personally want to respect what I feel for you.</p>
+          <p>Funny, right? HAHAHA. Don't worry, you didn't set those boundaries for me. I made them myself because I want to. It's my own way of showing respect, not an expectation that you have to do the same.</p>
+          <p>I don't want you to feel that you owe me anything just because I'm choosing to give you my time, attention, and affection. I do these things because I genuinely want to, not because I'm keeping score or expecting something in return.</p>
+          <p>Vone, I may not be perfect. There will be times when I won't know what to say, times when I might misunderstand things, and times when I still have a lot to learn about loving and understanding you. But I hope you'll allow me to grow and learn along the way.</p>
+          <p>I don't want to be someone who only stays when everything is easy and happy. I want to be someone who is willing to understand you even on the days when you don't understand yourself.</p>
+          <p>Thank you for being here. Thank you for allowing me to know even a little part of you. And thank you for being someone who makes my ordinary days feel a little more special.</p>
+          <p>I don't know if I can find the perfect words to describe how grateful I am to have you, but if there's one thing I want you to remember, it's this:</p>
+          <p>You don't have to be perfect to be loved. You don't have to be strong all the time. You don't have to hide the parts of yourself that you think are difficult to understand.</p>
+          <p>You can just be Vone.</p>
+          <p>And I'll be happy to keep knowing you, one day at a time. No pressure, no rush, just genuine feelings, patience, and a heart that's happy to have you.</p>
+          <p>I like you, Vone. More than my simple good mornings and good nights could ever explain. ❤️</p>
+
+          <section class="final-note" id="finalNote" aria-label="Final reminder">
+            <h3>You don't have to be perfect to be loved.
+
+You don't have to be strong all the time.
+
+You don't have to hide the parts of yourself that you think are difficult to understand.
+
+<strong>You can just be Vone. ♡</strong></h3>
+            <p class="thank-you">Thank you for being here. Thank you for being you.</p>
+            <p class="signature">With love,
+
+Kaloy ♡</p>
+            <svg class="final-teddy" viewBox="0 0 100 100" role="img" aria-label="A teddy bear holding a pink heart">
+              <circle cx="50" cy="58" r="27" fill="#CFA88F"/>
+              <circle cx="31" cy="33" r="12" fill="#CFA88F"/>
+              <circle cx="69" cy="33" r="12" fill="#CFA88F"/>
+              <circle cx="50" cy="42" r="25" fill="#DDB99F"/>
+              <circle cx="42" cy="40" r="2.5" fill="#654F49"/>
+              <circle cx="58" cy="40" r="2.5" fill="#654F49"/>
+              <ellipse cx="50" cy="48" rx="5" ry="4" fill="#8B6A60"/>
+              <path d="M50 60c-9-10-21-1-12 10 4 5 12 10 12 10s8-5 12-10c9-11-3-20-12-10z" fill="#F4C6D9" stroke="#fff" stroke-width="2"/>
+            </svg>
+          </section>
+        </div>
+
+        <p class="reminder">Read whenever you need a little reminder. ♡</p>
+        <nav class="actions" aria-label="Letter actions">
+          <button class="text-button" id="readAgain" type="button">Read Again</button>
+          <button class="text-button" id="backHome" type="button">Return to Homepage</button>
+        </nav>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const welcome=document.getElementById('welcome');
+    const letterView=document.getElementById('letterView');
+    const openButton=document.getElementById('openButton');
+    const envelopeButton=document.getElementById('envelopeButton');
+    const readAgain=document.getElementById('readAgain');
+    const backHome=document.getElementById('backHome');
+    const progress=document.getElementById('readingProgress');
+    const finalNote=document.getElementById('finalNote');
+    let opening=false;
+
+    function openLetter(){
+      if(opening) return;
+      opening=true;
+      welcome.classList.add('opening');
+      const delay=matchMedia('(prefers-reduced-motion: reduce)').matches?20:800;
+      setTimeout(()=>{
+        welcome.style.display='none';
+        letterView.classList.add('visible');
+        scrollTo({top:0,behavior:'auto'});
+        document.getElementById('letterTitle').focus({preventScroll:true});
+      },delay);
+    }
+
+    function returnHome(){
+      letterView.classList.remove('visible');
+      welcome.style.display='grid';
+      welcome.classList.remove('opening');
+      progress.style.width='0';
+      opening=false;
+      scrollTo({top:0,behavior:'auto'});
+      openButton.focus({preventScroll:true});
+    }
+
+    openButton.addEventListener('click',openLetter);
+    envelopeButton.addEventListener('click',openLetter);
+    readAgain.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+    backHome.addEventListener('click',returnHome);
+
+    addEventListener('scroll',()=>{
+      if(!letterView.classList.contains('visible')){progress.style.width='0';return;}
+      const max=document.documentElement.scrollHeight-innerHeight;
+      progress.style.width=(max>0?(scrollY/max*100):0)+'%';
+    },{passive:true});
+
+    if('IntersectionObserver' in window){
+      const observer=new IntersectionObserver(entries=>{
+        if(entries.some(entry=>entry.isIntersecting)){
+          finalNote.classList.add('revealed');
+          observer.disconnect();
+        }
+      },{threshold:.35});
+      observer.observe(finalNote);
+    }else{
+      finalNote.classList.add('revealed');
+    }
+
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.register('./sw.js').catch(()=>{});
+    }
+  </script>
+</body>
+</html>
